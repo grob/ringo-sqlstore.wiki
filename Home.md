@@ -1,1 +1,32 @@
-Welcome to the ringo-sqlstore wiki!
+# Ringo SQLstore
+
+Ringo SQLstore is a lightweight ORM/storage implementation for [[RingoJS | http://ringojs.org/]]. It uses JDBC for communication with databases. Current features are:
+
+* Creation of tables and sequences
+* Transaction support
+* Lazy loading
+* One-to-one, one-to-many and many-to-many mappings
+* Connection pooling
+* Object caching
+
+Currently supported databases are [[H2 | http://h2database.com]], [[MySQL (5.x) | http://mysql.com]], [[Oracle (XE) | http://www.oracle.com/technetwork/database/express-edition/overview/index.html]] and [[PostgreSQL (8.x) | http://postgresql.org]]. H2 is part of the package, so you can start right off using it without the hassle of installing and configuring a database.
+
+## Status
+
+Ringo SQLstore is experimental beta, so expect bugs and performance issues as well as significant API changes.
+
+## Documentation
+
+* [[Basics]]
+* [[Mapping definition | Mapping]]
+* [[Queries | Query]]
+* [[Transactions | Transactions]]
+* [[Object cache | ObjectCache]]
+
+## Acknowledgements
+
+SQLstore is heavily inspired by
+
+* [[ringo-hibernate | http://github.com/robi42/ringo-hibernate/]] by Robert Thurnher
+* [[Helma | http://helma.org]] (the predecessor of RingoJS)
+* [[Hibernate | http://hibernate.org]] Project
