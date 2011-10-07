@@ -1,8 +1,16 @@
+# Requirements
+
+Ringo SQLstore depends on the package [[ringo-storable|https://github.com/hns/ringo-storable]] being installed:
+
+    ringo-admin install hns/ringo-storable
+
+Depending on the database you want to use you need to place the driver .jar file into the "jars" subdirectory of ringo-sqlstore. **Important:** sqlstore expects driver files named "mysql.jar", "oracle.jar" resp. "postgresql.jar".
+
 # Basics
 
 Setting up Ringo SQLstore basically requires requiring the module and creating a new Store instance, passing the database connection parameters:
 
-    var Store = require("ringo/storage/sql/store").Store;
+    var {Store} = require("ringo-sqlstore");
     var store = new Store({
         "url": "jdbc:h2:mem:test",
         "driver": "org.h2.Driver"
