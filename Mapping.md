@@ -145,39 +145,46 @@ For those rare cases where the object mapping uses a different identifier than t
 
 Note that one-to-one mappings are always loaded lazily, so when retrieving a Book instance the author property would contain only an Author instance without any data (besides it's ID). The values of the author would be retrieved using a second SQL query when you access a property of it for the first time.
 
-## One-To-Many Mappings
+## One-To-Many Relations
 
-SQLstore also supports one-to-many mappings (aka "collections"). As with one-to-one mappings you need to at least specify the entity type contained in the collection, and in addition the destination entity's property containing the foreign key:
+SQLstore also supports one-to-many relations (aka "collections"). A collection definition consists of two properties: `type` (which is always `collection`) and `query`:
 
     var Author = store.defineEntity("Author", {
         "properties": {
             "name": "string",
             "books": {
                 "type": "collection",
-                "entity": "Book",
-                "foreignProperty": "author"
+                "query": "from Book where Book.id = :id"
             }
         }
     });
 
-In other words, `foreignProperty` is the name of the property of Book instances containing the ID of an author.
+When constructing the collection the query will be translated to SQL and used to retrieve the IDs of the Objects contained in the collection ([more about queries in Ringo SQLstore](Query)).
 
-A "collection" walks like an Array, talks like an Array - and isn't an Array. The major difference to normal Javascript arrays is that you can't access an object in a collection using the index position notation `collection[idx]`. Instead you need to call a collection's method `get(idx)` to retrieve an object at a given index position. But collections have a `length` property and you can iterate over it using either `forEach`, `for each` or `for (var idx = 0; idx < collection.length; i += 1)`.
+Note the `:id` in the query: this is a "named parameter", and by default you can reference all properties of the instance containing the collection this way.
 
-Note that collections are "read only", meaning they don't have any of the Array manipulating methods like push, pop, splice, slice or the like.
+A "collection" nearly behaves like a normal Javascript array. The major difference is that you can't access an object in a collection using the index position notation `collection[idx]`. Instead you need to call a collection's method `get(idx)` to retrieve an object at a given index position. But collections have a `length` property and you can iterate over it using either `forEach`, `for each` or `for (var idx = 0; idx < collection.length; i += 1)`. You can also use all the other iteration methods like `map`, `filter`, `some` etc.
 
-Collection mapping definitions accept some other properties with which you can define the order of entities, limit the size of the collection or specify a different local key property:
+**Collections are effecively read-only**, but can be rebuild at any time by calling `invalidate()`. The effect of this is that the ID index of a collection is removed from the store's cache, and rebuilt at next access.
 
-    "books": {
-        "type": "collection",
-        "entity": "Book",
-        "foreignProperty": "author",
-        "localProperty": "author_ssn", // the property containing the local key (defaults to "id")
-        "orderBy": "publishDate desc",
-        "limit": 1000
+When working with transactions it's best to invalidate collections once it's sure that all changes have been successfully stored in the database, so after calling `commitTransaction()` on the store instance (or by calling `commit()` on the transaction instance itself):
+
+    // open a new transaction
+    store.beginTransaction();
+    try {
+        // create new book instances and save them
+        (new Book({…})).save();
+        (new Book({…})).save();
+        // commit the transaction
+        store.commitTransaction();
+        // invalidate the author's books collection
+        author.books.invalidate();
+    } catch (e) {
+        store.abortTransaction();
     }
 
-## Many-To-Many Mappings
+
+## Many-To-Many Relations
 
 In addition to one-to-many collections SQLstore also supports many-to-many mappings. To use these SQLstore expects a relation entity to be defined in the model:
 
@@ -195,75 +202,30 @@ In addition to one-to-many collections SQLstore also supports many-to-many mappi
         }
     });
 
-So basically this relation entity consists of two properties "author" and "book", which in our example are one-to-one mappings. Note that SQLstore will add an additional "id" column if you don't specify one since it currently doesn't support combined keys. With this relation entity in place let's define a many-to-many collection for Author instances containing the books belonging to them:
+So basically this relation entity consists of two properties "author" and "book", which in our example are one-to-one mappings. Note that SQLstore will add an additional "id" column if you don't specify one since it currently doesn't support combined keys. With this relation entity in place it's easy to create a many-to-many collection using a join query:
 
     "books": {
         "type": "collection",
-        "entity": "Book",
-        "through": "RelAuthorBook", // the entity to join with
-        "join": "RelAuthorBook.book == Book.id", // the join predicate
-        "foreignProperty": "RelAuthorBook.author" // the column containing the foreign key
+        "query": "from Book b join RelAuthorBook r on b.id = r.book where r.author = :id"
     }
-
-Note that the `foreignProperty` contains a "qualified" property name as value, meaning it is prefixed with the entity it belongs to. This is necessary for SQLstore to identify the column containing the foreign key, without the entity type prefix the Author entity would be assumed, leading to a broken SQL statement.
-
-As with one-to-many collections you can additionally specify `limit`, `orderBy` and a `localProperty` different than the default "id".
-
-### Additional Join Predicates
-
-Let's assume our Book instances should get a collection containing "editor" authors. To define this collection our above "RelAuthorBook" entity above needs another property containing a boolean flag indicating that the author of a book belongs to the editors of it:
-
-    store.defineEntity("RelAuthorBook", {
-        "table": "t_relation",
-        "author": {
-            "type": "object",
-            "entity": "Author"
-            "column": "rel_author"
-        },
-        "book": {
-            "type": "object",
-            "entity": "Book",
-            "column": "rel_book"
-        },
-        "isEditor": "boolean"
-    });
-
-Now let's define the collection in the Book entity mapping:
-
-    "editors": {
-        "type": "collection",
-        "entity": "Author",
-        "through": "RelAuthorBook",
-        "join": "RelAuthorBook.author == Author.id && RelAuthorBook.isEditor == true",
-        "foreignProperty": "RelAuthorBook.book"
-    }
-
-With this SQLstore would issue the following SQL statement to populate the collection:
-
-    SELECT "Author"."author_id" FROM "Author" INNER JOIN "Relation"
-        ON "Relation"."rel_author" = "Author"."author_id" AND "Relation"."isEditor" = true
-        WHERE "Relation"."rel_book" = 1
 
 
 ## Aggressive Collection Loading
 
-By default collections are loaded lazily, which means SQLstore will retrieve the list of entity IDs when first accessing a collection property or method, and load the entities themselves one by one when a property of them is accessed. Depending on the collection size this can lead to a massive amount of SQL statements (imagine iterating over a huge collection), therefor you can define eager or *aggressive* loading of collections by setting the property `loadAggressive` within the collection definition to true. Note that this works for both one-to-many and many-to-many collections.
+By default collections are loaded lazily, which means SQLstore will retrieve the list of entity IDs when first accessing a collection property or method, and load the entities themselves one by one when a property of them is accessed. Depending on the collection size this can lead to a massive amount of SQL statements (imagine iterating over a huge collection), therefor you can define eager or *aggressive* loading of collections by using a different query:
 
     "books": {
         "type": "collection",
-        "entity": "Book",
-        "foreignProperty": "author".
-        "loadAggressive": true
+        "query": "select Book.* from Book where Book.author = :id"
     }
 
 ## Partitioned Collections
 
-SQLstore supports another collection optimization: partitioned collections. When a partitioned collection is first accessed, SQLstore retrieves the list of entity IDs depending on the collection filtering and creates partitions with a default size of 100 (this can be overridden). When accessing an object within this collection, SQLstore aggressively loads the partition in which the object resides using a single SQL statement and creates the entities in this partition. Partitioned collections can improve performance for big collections, however keep in mind that most databases have a maximum allowed size of `where value in (values)` clauses, so a single partition should not be bigger than that.
+SQLstore supports another collection optimization: partitioned collections. When a partitioned collection is first accessed, SQLstore retrieves the list of entity IDs depending on the collection filtering and creates partitions with a default size of 100 (this can be overridden). When accessing an object within this collection, SQLstore aggressively loads the partition in which the object resides using a single SQL statement and creates the entities in this partition. Partitioned collections can improve performance for big collections, however keep in mind that most databases have a maximum allowed size of `where [id column] in ([list of IDs]])` clauses, so a single partition should not be bigger than that.
 
     "books": {
         "type": "collection",
-        "entity": "Book",
-        "foreignProperty": "author".
+        "query": "from Book where Book.author = :id",
         "isPartitioned": true,
         "partitionSize": 200
     }

@@ -26,6 +26,8 @@ Keeping a reference to the created transaction instance to pass it to `save()` o
     // commit the transaction
     store.commitTransaction();
 
-`beginTransaction()` creates a new transaction instance and binds it to the current thread. After calling this method you can operate freely without having to pass a transaction instance to `save()` or `remove()`. You can even manually create a separate transaction and use this one for a subset of operations, if it's necessary. To commit the thread's transaction call the store's method `.commitTransaction()`, to abort it `.abortTransaction()`.
+`beginTransaction()` creates a new transaction instance and binds it to the current thread. After calling this method you can operate freely without having to pass a transaction instance to `save()` or `remove()`. You can even manually create a separate transaction and use this one for a subset of operations if necessary. To commit the thread's transaction call the store's method `.commitTransaction()`, to abort it `.abortTransaction()`.
+
+Initiating a transaction like above has an additional benefit: all database operations will use the connection of the transaction, so even if data modifications aren't committed yet they are visible in queries etc. within the thread owning the transaction. Even if collections are invalidated within an open transaction, up-to-then uncommitted changes (eg. an added entity instance) will be visible, again only for the owning thread.
 
 The latter method of creating and committing transactions is used by RingoJS' transaction middleware.

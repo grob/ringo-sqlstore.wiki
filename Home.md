@@ -8,8 +8,9 @@ Ringo SQLstore is a lightweight ORM/storage implementation for [[RingoJS | http:
 * One-to-one, one-to-many and many-to-many mappings
 * Connection pooling
 * Object caching
+* Easy SQL-like querying
 
-Currently supported databases are [[H2 | http://h2database.com]], [[MySQL (5.x) | http://mysql.com]], [[Oracle (XE) | http://www.oracle.com/technetwork/database/express-edition/overview/index.html]] and [[PostgreSQL (8.x) | http://postgresql.org]]. H2 is part of the package, so you can start right off using it without the hassle of installing and configuring a database.
+Currently supported databases are [H2](http://h2database.com), [MySQL (5.x)](http://mysql.com), [Oracle (XE)](http://www.oracle.com/technetwork/products/express-edition/overview/index.html) and [PostgreSQL (8.x)](http://postgresql.org). H2 is part of the package, so you can start right off using it without the hassle of installing and configuring a database.
 
 ## Status
 
@@ -21,7 +22,7 @@ Ringo SQLstore is experimental beta, so expect bugs and performance issues as we
 * [[Mapping definition | Mapping]]
 * [[Queries | Query]]
 * [[Transactions | Transactions]]
-* [[Object cache | ObjectCache]]
+* [[Object and query caches | Caches]]
 
 ## Acknowledgements
 
