@@ -1,10 +1,8 @@
 # Requirements
 
-Ringo SQLstore depends on the package [[ringo-storable|https://github.com/hns/ringo-storable]] being installed:
+Depending on the database you want to use you need to place the driver .jar file into the "jars" subdirectory of ringo-sqlstore.
 
-    ringo-admin install hns/ringo-storable
-
-Depending on the database you want to use you need to place the driver .jar file into the "jars" subdirectory of ringo-sqlstore. **Important:** sqlstore expects driver files named "mysql.jar", "oracle.jar" resp. "postgresql.jar".
+**Important:** sqlstore expects driver files named "mysql.jar", "oracle.jar" resp. "postgresql.jar".
 
 # Basics
 
