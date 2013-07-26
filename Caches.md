@@ -10,8 +10,10 @@ If using Ringo SQLstore in a multithreaded environment (which is the case for mo
         return new Cache(1000);
     });
     var connectionPool = module.singleton("connectionCache", function() {
-        "url": "jdbc:h2:mem:test",
-        "driver": "org.h2.Driver"
+        return new ConnectionPool({
+            "url": "jdbc:h2:mem:test",
+            "driver": "org.h2.Driver"
+        });
     });
     var store = new Store(connectionPool);
     store.setEntityCache(entityCache);
@@ -28,8 +30,10 @@ Ringo SQLstore can use a second cache for performance gains - the query cache. I
         return new Cache(1000);
     });
     var connectionPool = module.singleton("connectionCache", function() {
-        "url": "jdbc:h2:mem:test",
-        "driver": "org.h2.Driver"
+        return new ConnectionPool({
+            "url": "jdbc:h2:mem:test",
+            "driver": "org.h2.Driver"
+        });
     });
     var store = new Store(connectionPool);
     store.setQueryCache(queryCache);
