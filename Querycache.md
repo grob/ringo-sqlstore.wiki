@@ -1,4 +1,4 @@
-# Querycache
+### Querycache
 
 SQLstore has its own [[custom query language | Query]]. This is the result of one of the design goals of SQLstore: it should be possible to easily switch databases without having to adapt queries in application code. Think of developing an application using a H2 in-memory database and then, before release, switching to an Oracle database. SQLstore makes this possible by simply changing the connection parameters (JDBC url, driver and credentials).
 
@@ -28,7 +28,7 @@ When above method call is executed, the following happens inside SQLstore:
 
 2. Next SQLstore translates this AST into an SQL query suitable for the target database. This is done using an `SqlGenerator`, which visits every node in the AST, stores their SQL representation in a string buffer, and extracts and collects literal values contained in the original query.
 
-### Query Parameter Values
+#### Query Parameter Values
 
 There are two different ways to define parameter values in an SQLstore query: literal values and named parameters. The query
 

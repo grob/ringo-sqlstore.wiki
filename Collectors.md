@@ -1,4 +1,4 @@
-# Collecting Query Results
+### Collecting Query Results
 
 As [[described | Querycache]] SQLstore parses queries specified in an application into an AST. This AST is not only used to create SQL queries, but also to prepare the processing of query statement results by creating so-called *Collectors*.
 
@@ -6,7 +6,7 @@ A collector is basically a function that receives a single result row and return
 
 SQLstore has three different types of collectors, which are created based on the `select` portion of the query:
 
-## ValueCollector
+#### ValueCollector
 
 The simplest type of collector is the `ValueCollector`. Its job is basically to retrieve column values in a JDBC resultset row, convert them and return an object containing these values. So the query
 
@@ -31,7 +31,7 @@ If the `select` portion of the query contains more than one property, the result
 
 If the query uses column resultset names (eg. `select Author.birthdate as birthdate …`), the specified alias is used as property name.
 
-## EntityCollector
+#### EntityCollector
 
 EntityCollectors are used whenever an application needs to retrieve an entity from the database. Entities in SQLstore are loaded lazily, so what's actually retrieved from the database is just the ID of the entity, nothing more. Imagine the query
 
@@ -49,7 +49,7 @@ This query is translated into an SQL query looking something like this:
 
 The result returned to the application issueing the query is an array containing these entity instances.
 
-## AggressiveEntityCollector
+#### AggressiveEntityCollector
 
 Imagine a query
 
@@ -77,7 +77,7 @@ Similar to the `EntityCollector` this type of collector has a `collect()` method
 
 The result of this collector is the same as the one of the `EntityCollector` above: an array containing `Author` instances, but this time they already contain the complete data stored in the database, so SQLstore doesn't need to access the database again just to retrieve an author's data.
 
-## The Contents of the Entity Cache
+#### The Contents of the Entity Cache
 
 It's important to keep in mind that SQLstore doesn't cache created entity instances (ie. instances of the `Author` constructor) in its entity cache. The reason for this is that RingoJS applications are mostly multi-threaded, and the entity cache is shared among all application threads.
 
