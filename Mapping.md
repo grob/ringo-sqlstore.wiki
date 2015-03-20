@@ -154,7 +154,7 @@ SQLstore also supports one-to-many relations (aka "collections"). A collection d
             "name": "string",
             "books": {
                 "type": "collection",
-                "query": "from Book where Book.id = :id"
+                "query": "from Book where id = :id"
             }
         }
     });
@@ -216,17 +216,5 @@ By default collections are loaded lazily, which means SQLstore will retrieve the
 
     "books": {
         "type": "collection",
-        "query": "select Book.* from Book where Book.author = :id"
+        "query": "select * from Book where author = :id"
     }
-
-## Partitioned Collections
-
-SQLstore supports another collection optimization: partitioned collections. When a partitioned collection is first accessed, SQLstore retrieves the list of entity IDs depending on the collection filtering and creates partitions with a default size of 100 (this can be overridden). When accessing an object within this collection, SQLstore aggressively loads the partition in which the object resides using a single SQL statement and creates the entities in this partition. Partitioned collections can improve performance for big collections, however keep in mind that most databases have a maximum allowed size of `where [id column] in ([list of IDs]])` clauses, so a single partition should not be bigger than that.
-
-    "books": {
-        "type": "collection",
-        "query": "from Book where Book.author = :id",
-        "isPartitioned": true,
-        "partitionSize": 200
-    }
-

@@ -10,7 +10,7 @@ SQLstore has three different types of collectors, which are created based on the
 
 The simplest type of collector is the `ValueCollector`. Its job is basically to retrieve column values in a JDBC resultset row, convert them and return an object containing these values. So the query
 
-    select Author.birthdate from Author where Author.name = 'Mark Twain'
+    select birthdate from Author where name = 'Mark Twain'
 
 would be translated into the following SQL query:
 
@@ -25,8 +25,8 @@ In this example the result of the query is an array containing a single Date obj
 If the `select` portion of the query contains more than one property, the resulting array would contain one or more objects, each of them containing the received values stored in properties named after the relevant part of the select clause, eg.:
 
     {
-        "Author.name": "Mark Twain",
-        "Author.birthdate": new Date(1835, 10, 30, 0, 0, 0, 0)
+        "name": "Mark Twain",
+        "birthdate": new Date(1835, 10, 30, 0, 0, 0, 0)
     }
 
 If the query uses column resultset names (eg. `select Author.birthdate as birthdate …`), the specified alias is used as property name.
@@ -35,7 +35,7 @@ If the query uses column resultset names (eg. `select Author.birthdate as birthd
 
 EntityCollectors are used whenever an application needs to retrieve an entity from the database. Entities in SQLstore are loaded lazily, so what's actually retrieved from the database is just the ID of the entity, nothing more. Imagine the query
 
-    from Author where Author.id = 1
+    from Author where id = 1
 
 This query is translated into an SQL query looking something like this:
 
@@ -53,7 +53,7 @@ The result returned to the application issueing the query is an array containing
 
 Imagine a query
 
-    select Author.* from Author where Author.id = 1
+    select * from Author where id = 1
 
 First SQLstore translates this query into something like the following:
 

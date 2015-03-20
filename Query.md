@@ -20,7 +20,6 @@ Every entity defined in SQLstore has one method to retrieve all persisted instan
 SQLstore's query language is very similar to plain SQL, the only differences are:
 
 - Instead of referencing tables and columns, entities and properties are used
-- Entity properties must be referenced fully qualified, so every property must be prefixed with either the entity name or an alias
 - Values inside a query are referenced by name, not by position
 - Queries can return entities and/or entity values
 
@@ -29,7 +28,7 @@ Entity and property names are case sensitive, everything else in a query is case
 
 ### Querying
 
-All queryies are issued by calling the store's instance method `query(str)`.  In difference to plain SQL the `select` part of a query can be omitted when retrieving entity instances:
+All queries are issued by calling the store's instance method `query(str)`.  In difference to plain SQL the `select` part of a query can be omitted when retrieving entity instances:
 
     store.query("from Author")
 
@@ -48,23 +47,23 @@ If a single entity or value has been selected (or if the select clause has been 
 
     store.query("from Author");
     // => [[Author#1], [Author#2], [Author#3]]
-    store.query("select Author.id from Author")
+    store.query("select id from Author")
     // => [1, 2, 3]
 
 If more than one entity or value has been selected, the result array contains an object for each result, where each selected entity/value is stored in a property whose name equals the part of the select clause:
 
-    store.query("select Author.id, Author.name from Author");
+    store.query("select id, name from Author");
 
 returns
 
     [
     	{
-    		"Author.id": 1,
-    		"Author.name": "John Doe"
+    		"id": 1,
+    		"name": "John Doe"
     	},
     	{
-    		"Author.id": 2,
-    		"Author.name": "Jane Foo"
+    		"id": 2,
+    		"name": "Jane Foo"
     	}
     ]
 
@@ -90,7 +89,7 @@ returns
 
 Normally SQLstore loads entity values in a lazy manner, meaning that the resulting entity values are populated on first access. Of course this means that for every entity a separate SQL statement is issued to retrieve the property values. Since this can be quite expensive when eg. looping over large results and accessing a property other than `_id` of all entities, SQLstore supports a different way of selecting entities:
 
-    store.query("select Author.* from Author")
+    store.query("select * from Author")
 
 Using a query like the above will immediately populate all entities, so no more queries are needed to retrieve the property values of the resulting entity instances.
 
@@ -111,20 +110,15 @@ Entity aliases should start with a lowercase letter, since this follows the Java
 `where`-clauses have the same form as in SQL (with the exception that expressions contain property names instead of columns):
 
     // select the author with ID 1:
-    store.query("from Author where Author.id = 1")
+    store.query("from Author where id = 1")
 
     // select all authors whose name starts with "John":
-    store.query("from Author where Author.name like 'John%'")
+    store.query("from Author where name like 'John%'")
 
     // aliasing the entity in the from clause:
     store.query("select a.id from Author a where a.name like 'John%'")
 
-Keep in mind that property names must be prefixed with the entity name they belong to (or its alias), so the following won't work:
-
-    // this query can't be parsed
-    store.query("from Author where id = 1")
-
-Also, SQLstore's query language doesn't support referencing properties of 1:1 mappings of an entity, so the following won't work either (assuming that the Book entity has a reference to the appropriate author):
+SQLstore's query language doesn't support referencing properties of 1:1 mappings of an entity, so the following won't work (assuming that the Book entity has a reference to the appropriate author):
 
     store.query("select b.author.id from Book b")
 
@@ -148,9 +142,9 @@ The syntax for these is the same as in SQL.
 SQLstore provides a uniform way of specifying result ranges, which are internally converted into the database specific form:
 
      // retrieve the last 10 author instances
-     store.query("from Author a order by a.id desc limit 10")
+     store.query("from Author order by id desc limit 10")
      // retrieve the next 10 instances
-     store.query("from Author a order by a.id desc limit 10 offset 10")
+     store.query("from Author order by id desc limit 10 offset 10")
 
 
 ### Literal values in queries
@@ -181,6 +175,6 @@ SQLstore supports aggregations using the following functions:
 
 Aggregation functions can be used in conjunction with arithmetic operators like
 
-    select max(Author.id) + 1 from Author
+    select max(id) + 1 from Author
 
 Aggregations can also be used in having clauses, again in conjunction with arithmetic operators if needed.

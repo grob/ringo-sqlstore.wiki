@@ -14,7 +14,7 @@ Currently supported databases are [H2](http://h2database.com), [MySQL (5.x)](htt
 
 ## Status
 
-Ringo SQLstore is experimental beta, so expect bugs and performance issues as well as significant API changes.
+Although Ringo SQLstore is pre-1.0, it has been used in production in various applications for several years now. Nevertheless chances are that on the way to version 1.0 there will be incompatible API changes.
 
 ## Documentation
 

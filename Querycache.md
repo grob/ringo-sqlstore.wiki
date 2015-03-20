@@ -8,7 +8,7 @@ First, it's important to keep in mind that **the query cache is not a query *res
 
 Imagine somewhere in an application the following query is used:
 
-    store.query("from Author a where a.pseudonym = :pseudonym", {
+    store.query("from Author where pseudonym = :pseudonym", {
         "pseudonym": "Mark Twain"
     });
 
@@ -32,11 +32,11 @@ When above method call is executed, the following happens inside SQLstore:
 
 There are two different ways to define parameter values in an SQLstore query: literal values and named parameters. The query
 
-    from Author a where a.pseudonym = 'Mark Twain'
+    from Author where pseudonym = 'Mark Twain'
 
 is equivalent to
 
-    from Author a where a.pseudonym = :pseudonym
+    from Author where pseudonym = :pseudonym
 
 given that the value for `pseudonym` passed to the query method is "Mark Twain". However, if the former query would be constructed using unsanitized values received from outside the application (eg. a form submitted), the application using SQLstore would be vulnerable to SQL injection. To prevent this all literal values specified in a query are extracted by the SqlGenerator and replaced with `?`, the placeholder for positional statement parameters. Nevertheless for all executions of this query the value stays the same.
 

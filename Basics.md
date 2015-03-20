@@ -1,8 +1,6 @@
 # Requirements
 
-Depending on the database you want to use you need to place the driver .jar file into the "jars" subdirectory of ringo-sqlstore.
-
-**Important:** sqlstore expects driver files named "mysql.jar", "oracle.jar" resp. "postgresql.jar".
+Depending on the database you want to use you need to place the driver jar file into the "jars" subdirectory of ringo-sqlstore.
 
 # Basics
 
