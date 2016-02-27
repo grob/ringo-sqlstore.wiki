@@ -4,7 +4,7 @@ SQLstore features an entity cache to avoid issuing multiple SQL statements for t
 
 If using Ringo SQLstore in a multithreaded environment (which is the case for most RingoJS applications), all caches should be instantiated as singletons. After instantiation, the cache can be put into action by calling the store's `setEntityCache()` method:
 
-    var {Store, ConnectionPool, Cache} = require("ringo-sqlstore");
+    var {Store, Cache} = require("ringo-sqlstore");
     var entityCache = module.singleton("entityCache", function() {
         // the argument defines the cache size
         return new Cache(1000);

@@ -2,13 +2,13 @@
 
 As [[described | Querycache]] SQLstore parses queries specified in an application into an AST. This AST is not only used to create SQL queries, but also to prepare the processing of query statement results by creating so-called *Collectors*.
 
-A collector is basically a function that receives a single result row and returns a JavaScript object with the column names as property names and the JDBC value translated into its JavaScript equivalent as values.
+A collector is basically a function that receives a single JDBC result set row and returns a JavaScript object with the column names as property names and the JDBC value translated into its JavaScript equivalent as values.
 
 SQLstore has three different types of collectors, which are created based on the `select` portion of the query:
 
 #### ValueCollector
 
-The simplest type of collector is the `ValueCollector`. Its job is basically to retrieve column values in a JDBC resultset row, convert them and return an object containing these values. So the query
+The simplest type of collector is the `ValueCollector`. Its job is basically to retrieve column values in a JDBC result set row, convert them and return an object containing these values. So the query
 
     select birthdate from Author where name = 'Mark Twain'
 
@@ -29,7 +29,7 @@ If the `select` portion of the query contains more than one property, the result
         "birthdate": new Date(1835, 10, 30, 0, 0, 0, 0)
     }
 
-If the query uses column resultset names (eg. `select Author.birthdate as birthdate …`), the specified alias is used as property name.
+If the query uses column resultset names (eg. `select date_birth as birthDate …`), the specified alias is used as property name.
 
 #### EntityCollector
 
@@ -43,7 +43,7 @@ This query is translated into an SQL query looking something like this:
 
 (the value `1` is used as JDBC prepared statement value for the placeholder `?`). Using the AST of this query SQLstore determines that the query result rows it will receive from the database will contain just a single value, the ID of the `Author` entity to construct. So it creates an instance of `EntityCollector`, loops over the received JDBC result set and calls the collector's `collect()` method for each of them. Inside the `collect()` method the following happens:
 
-1. If the [[Entity Cache | Caches]] is enabled, it checks if it contains an entry for the key `Author#1` (the cache key consists of the entity constructor's name and the ID, separated by a hash sign). If the cache has an entry for this key, the value is retrieved and SQLstore skips to step 3 below.
+1. If the [[Entity Cache | Caches]] is enabled, it checks if it contains an entry for the key `Author#1` (the cache key consists of the entity constructor's name and the ID, separated by a hash). If the cache has an entry for this key, the value is retrieved and SQLstore skips to step 3 below.
 1. The ID value in the resultset row is retrieved and converted into a JavaScript number. Using this an entity key is constructed (these keys are the primary identifiers of entities within SQLstore).
 1. An instance of the `Author` entity is created, passing at least the key as argument. If the property values of this Author instance have already been retrieved and cached before, the newly created instance is right away populated with the data, otherwise `null` as data argument is passed to the entity constructor. Finally the `collect` method returns the created `Author` instance.
 

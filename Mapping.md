@@ -12,7 +12,7 @@ As with all RingoJS storage implementation entities are defined by calling the s
 
 Note that the above definition doesn't specify a table, the ID column or the column the "name" property is stored in, so relying on defaults provided by SQLstore.
 
-If no table name is defined, SQLstore will create a table with the same name and capitalization as the entity defined. The above example would therefor create a table "Author" in your database. You can override this by adding a property "table" to the mapping definition:
+If no table name is defined, SQLstore will create or expect a table with the same name and capitalization as the entity name. The above example would therefor create or expect a table named "Author" in your database. You can override this by adding a property "table" to the mapping definition:
 
     var Author = store.defineEntity("Author", {
         "table": "t_author",
@@ -35,75 +35,86 @@ Our example lacks a definition for the unique ID too, so SQLstore will create a 
         }
     });
 
-Note that the ID is not part of the "properties" definition. IDs are handled differently than normal properties, and entity instances won't contain an "id" property, instead the ID is stored in a special read only property "_id". For newly created entity instances this property is `undefined` until the instance is persisted.
+Note that the ID is not part of the "properties" definition. IDs are handled differently than normal properties, although all entity instances will have an "id" property. For transient entity instances this property is `null` until the instance is persisted.
 
-Entity instances contain a second special property named `_key`, containing the internal instance key. The string representation of this key looks like "Author#null" for transient Author instances, or "Author#123" for persistent ones. Normally you won't need to access the key of an instance.
+### ID generation
 
-### ID Sequences
+SQLstore has two different ways of generating IDs for persisted entity instances: auto-incrementation of the primary key value by the underlying database or explicitly using a sequence. The default is auto-incrementation if the database supports it, you can however explicitly set the `autoIncrement` property to true:
 
-Back to the ID definition. To generate an ID when persisting an instance SQLstore would normally issue a select statement like `SELECT MAX("id") FROM "Author"`, increment it by one and use this as the ID for the newly persisted object. But some databases support ID sequences for generating unique identifiers, which you can add to the ID definition like this:
+    "id": {
+        "column": "author_id"
+    }
+    
+    // is the same as
+    "id": {
+        "column": "author_id",
+        "autoIncrement": true
+    }
 
-    var Author = store.defineEntity("Author", {
-        "table": "t_author",
-        "id": {
-            "column": "author_id",
-            "sequence": "seq_author_id"
-        },
-        "properties": {
-            "name": "string"
-        }
-    });
+Note that Oracle doesn't support auto-incrementation, so in this case you'll need to go with sequences. If the ID mapping contains a sequence name, SQLstore will utilize it for retrieving ID values whenever an entity instance is persisted. Note that if the sequence doesn't exist SQLstore will create it if the underlying database supports sequences (which MySQL doesn't):
 
-If a sequence has been specified, SQLstore will query it for a unique ID and use the result as identifier for a newly persisted entity instance.
+    "id": {
+        "column": "author_id",
+        "sequence": "seq_author_id"
+    }
 
 ## Properties
 
 Our example entity mapping definition contains the simplest way of defining properties: specify the name of the property and it's type. The following types are supported by SQLstore:
 
+* binary
+* boolean
+* byte
+* character
+* date
+* double
 * integer
 * long
 * short
-* float
-* double
-* character
 * string
-* byte
-* boolean
-* date
 * time
 * timestamp
-* binary
 * text
 
-Depending on the numeric or string type of a property and the underlying database SQLstore will create a column capable to store the value of a property. For integer and string types you can in addition specify the maximum size of the column. Double and float types additionally accept precision and scale parameters. A special case is the `boolean` type, as some databases don't natively support a boolean datatype. In this case SQLstore uses a single digit column to store the value `0` for false and `1` for true.
+In addition SQLstore supports the `json` and `jsonb` datatypes if a PostgreSQL database version supporting theses data types is used.
 
-To add additional definitions to a property mapping replace the type value in the example above with an object literal. We'll add a maximum length to the name property and specify the name of the column in which it will be stored:
+## Data type options
 
-    var Author = store.defineEntity("Author", {
-        "table": "t_author",
-        "id": {
-            "column": "author_id",
-            "sequence": "seq_author_id"
-        },
-        "properties": {
-            "name": {
-                "column": "author_name",
-                "type": "string",
-                "length": 200
-            }
-        }
-    });
+Column mappings can be further defined using optional properties. Regardless of the data type you can set `unique` (defaults to false) and `nullable` (defaults to true) in any column mapping specification.
 
-By default properties accept null values. If you want to prohibit storing null values in a column add a property `nullable` with the value `false` to the property definition:
+SQLstore mapping supports different options for various datatypes, again depending on the underlying database used. Options that are not supported by the database are ignored.
 
+Datatype      | H2            | PostgreSQL    | MySQL         | Oracle
+------------- | ------------- | ------------- | ------------- | -------------
+binary        | length        |               |               |
+boolean       |               |               |               |
+byte          |               |               |               |
+character     | length        | length        | length        | length
+date          |               |               |               |
+double        | precision     | precision     | precision     | precision
+              | scale         | scale         | scale         | scale
+integer       |               |               | length        | length
+long          |               |               | length        | length
+short         |               |               | length        | length
+string        | length        | length        | length        | length
+text          | length        | length        |               |
+time          |               |               |               |
+timestamp     |               |               |               |
+
+    // length limit for a string mapping
+    "name": {
+        "column": "author_name",
+        "type": "string",
+        "length": 200
+    }
+
+    // non-null column mapping
     "name": {
         "column": "author_name",
         "type": "string",
         "length": 200,
         "nullable": false
     }
-
-As mentioned above, `float` and `double` types additionally accept the properties `precision` and `scale`.
 
 ## One-To-One Mappings
 
@@ -163,11 +174,9 @@ When constructing the collection the query will be translated to SQL and used to
 
 Note the `:id` in the query: this is a "named parameter", and by default you can reference all properties of the instance containing the collection this way.
 
-A "collection" nearly behaves like a normal Javascript array. The major difference is that you can't access an object in a collection using the index position notation `collection[idx]`. Instead you need to call a collection's method `get(idx)` to retrieve an object at a given index position. But collections have a `length` property and you can iterate over it using either `forEach`, `for each` or `for (var idx = 0; idx < collection.length; i += 1)`. You can also use all the other iteration methods like `map`, `filter`, `some` etc.
+A "collection" nearly behaves like a normal Javascript array. The major difference is that you can't access an object in a collection using the index position notation `collection[idx]`. Instead you need to call a collection's method `get(idx)` to retrieve an object at a given index position. But collections have a `length` property and you can iterate over using either `forEach`, `for each` or `for (let idx = 0; idx < collection.length; i += 1)`. You can also use all the other iteration methods like `map`, `filter`, `some` etc.
 
 **Collections are effecively read-only**, but can be rebuild at any time by calling `invalidate()`. The effect of this is that the ID index of a collection is removed from the store's cache, and rebuilt at next access.
-
-When working with transactions it's best to invalidate collections once it's sure that all changes have been successfully stored in the database, so after calling `commitTransaction()` on the store instance (or by calling `commit()` on the transaction instance itself):
 
     // open a new transaction
     store.beginTransaction();
@@ -175,10 +184,13 @@ When working with transactions it's best to invalidate collections once it's sur
         // create new book instances and save them
         (new Book({…})).save();
         (new Book({…})).save();
-        // commit the transaction
-        store.commitTransaction();
-        // invalidate the author's books collection
+        // invalidate the author's books collection. other threads will still
+        // see the old version of this collection, but inside this transaction
+        // it will contain the above created books.
         author.books.invalidate();
+        // commit the transaction - this will make the changes done visible
+        // to other threads, including the invalidated collection
+        store.commitTransaction();
     } catch (e) {
         store.abortTransaction();
     }

@@ -31,3 +31,20 @@ Keeping a reference to the created transaction instance to pass it to `save()` o
 Initiating a transaction like above has an additional benefit: all database operations will use the connection of the transaction, so even if data modifications aren't committed yet they are visible in queries etc. within the thread owning the transaction. Even if collections are invalidated within an open transaction, up-to-then uncommitted changes (eg. an added entity instance) will be visible, again only for the owning thread.
 
 The latter method of creating and committing transactions is used by RingoJS' transaction middleware.
+
+## Commit event
+
+Whenever a transaction is committed successfully, the store emits a "commit" event to all bound listeners. The payload of the event consists of an object containing four properties:
+
+    {
+        "inserted": {},
+        "updated": {},
+        "deleted": {},
+        "collections": {}
+    }
+
+Each of these payload properties contain an object with the entity instances affected during a transaction. The property name is the *cache key*, a string used to retrieve an entity data object from SQLstore's entity cache, and the value is the instance.
+
+This `commit` event can be used to synchronize caches across application instances by binding a listener to the event and transferring the cache keys (eg. via WebSocket) to the other applications, which would in turn remove them from their local entity cache and thus loading the new values from the database whenever they're needed.
+
+For more information on how to bind an event listener see the documentation of RingoJS' [events module](http://ringojs.org/api/master/ringo/events/).

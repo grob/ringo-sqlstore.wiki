@@ -170,6 +170,7 @@ SQLstore supports aggregations using the following functions:
 - MAX(…)
 - MIN(…)
 - SUM(…)
+- AVG(…)
 - COUNT(…)
 - COUNT(DISTINCT …)
 
