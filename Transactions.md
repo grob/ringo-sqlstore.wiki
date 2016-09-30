@@ -2,7 +2,7 @@
 
 SQLstore supports transactions in multiple ways. The first is to manually open a transaction and pass it to every call of an entity's `save` or `remove` method.
 
-    var transaction = store.createTransaction();
+    var transaction = store.beginTransaction();
     var author = new Author({
         "name": "John Doe"
     });
