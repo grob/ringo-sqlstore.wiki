@@ -12,7 +12,7 @@ Every entity defined in SQLstore has one method to retrieve all persisted instan
     // ... create and persist instances
     var authors = Author.all();
 
-`.all()` is a convenient equivalent of `store.select("from Author")` (see below).
+`.all()` is a convenient equivalent of `store.query("from Author")` (see below).
 
 
 ## SQLstore query language
