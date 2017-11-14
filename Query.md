@@ -136,6 +136,15 @@ SQLstore's query language supports the following SQL clauses:
 
 The syntax for these is the same as in SQL.
 
+#### Example
+
+    let result = store.query("select day, category, min(start) as start " +
+            "from Entry " +
+            "group by day, category " +
+            "having min(start) >= :minDate " +
+            "order by min(start) desc", {
+        "minDate": someDateObject
+    });
 
 ### Offsets and limits
 
