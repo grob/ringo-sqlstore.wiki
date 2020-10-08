@@ -84,22 +84,21 @@ Column mappings can be further defined using optional properties. Regardless of 
 
 SQLstore mapping supports different options for various datatypes, again depending on the underlying database used. Options that are not supported by the database are ignored.
 
-Datatype      | H2            | PostgreSQL    | MySQL         | Oracle
-------------- | ------------- | ------------- | ------------- | -------------
-binary        | length        |               |               |
-boolean       |               |               |               |
-byte          |               |               |               |
-character     | length        | length        | length        | length
-date          |               |               |               |
-double        | precision     | precision     | precision     | precision
-              | scale         | scale         | scale         | scale
-integer       |               |               | length        | length
-long          |               |               | length        | length
-short         |               |               | length        | length
-string        | length        | length        | length        | length
-text          | length        | length        |               |
-time          |               |               |               |
-timestamp     |               |               |               |
+Datatype      | H2              | PostgreSQL      | MySQL           | Oracle
+------------- | ----------------| --------------- | --------------- | -------------
+binary        | length          |                 |                 |
+boolean       |                 |                 |                 |
+byte          |                 |                 |                 |
+character     | length          | length          | length          | length
+date          |                 |                 |                 |
+double        | precision/scale | precision/scale | precision/scale | precision/scale
+integer       |                 |                 | length          | length
+long          |                 |                 | length          | length
+short         |                 |                 | length          | length
+string        | length          | length          | length          | length
+text          | length          | length          |                 |
+time          |                 |                 |                 |
+timestamp     |                 |                 |                 |
 
     // length limit for a string mapping
     "name": {
